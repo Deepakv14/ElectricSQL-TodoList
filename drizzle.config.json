@@ -1,0 +1,8 @@
+{
+  "schema": "./lib/schema.ts",
+  "out": "./migrations",
+  "dialect": "postgresql",
+  "dbCredentials": {
+    "url": "postgres://debug14:password@localhost:54321/electric"
+  }
+}

@@ -1,0 +1,43 @@
+name: 'electric_quickstart'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: electric
+      POSTGRES_USER: debug14
+      POSTGRES_PASSWORD: password
+    ports:
+      - '54321:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+      - /tmp
+    command:
+      - -c
+      - listen_addresses=*
+      - -c
+      - wal_level=logical
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U debug14 -d electric']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  electric:
+    image: electricsql/electric:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://debug14:password@postgres:5432/electric?sslmode=disable
+      REPLICATION_URL: postgresql://debug14:password@postgres:5432/electric?sslmode=disable
+      ELECTRIC_INSECURE: 'true'
+      LOG_LEVEL: 'info'
+      ELECTRIC_LOGICAL_REPLICATION: 'true'
+      ELECTRIC_SERVICE_ID: 'electric_default'
+      ELECTRIC_BIND_ADDR: '0.0.0.0'
+      ELECTRIC_BIND_PORT: '5140'
+      ELECTRIC_REPLICATION_SET: 'public.todo'
+    ports:
+      - '3000:3000' # Electric dashboard
+      - '5140:5140' # Electric sync API

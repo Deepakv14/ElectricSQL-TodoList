@@ -1,0 +1,4 @@
+{
+  "service": "http://localhost:5140",
+  "proxy": "postgresql://debug14:yourpassword@localhost:54321/electric?sslmode=disable"
+}
